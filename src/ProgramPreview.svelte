@@ -164,66 +164,257 @@
   }
 </script>
 
-<div class="columns is-centered is-vcentered has-text-centered">
+<div class="monitors-grid" class:is-studio={isStudioMode}>
   {#if isStudioMode}
-    <div class="column">
-      <div class="preview-pane">
-        <div class="pane-label pane-label-preview">Preview</div>
-        <img bind:this={preview} class="has-background-dark pane-image pane-image-preview" alt="Preview" />
+    <div class="monitor-card monitor-preview">
+      <div class="monitor-header monitor-header-preview">
+        <span class="monitor-status">
+          <span class="tally-dot tally-dot-preview"></span>
+          <span class="monitor-title">Preview</span>
+        </span>
+        {#if previewScene}
+          <span class="monitor-scene-name" title={previewScene}>{previewScene}</span>
+        {/if}
+      </div>
+      <div class="monitor-viewport">
+        <img bind:this={preview} class="pane-image" alt="Preview" />
       </div>
     </div>
-    <div class="column is-narrow">
-      {#each transitions as transition}
-      <button class="button is-fullwidth is-info" style="margin-bottom: .5rem;"
-        on:click={async () => {
-          await sendCommand('SetCurrentSceneTransition', { transitionName: transition.transitionName })
-          await sendCommand('TriggerStudioModeTransition')
-        }}
-        >{transition.transitionName}</button>
-      {/each}
+
+    <div class="transition-rack">
+      <span class="transition-rack-label">Transition</span>
+      <div class="transition-rack-buttons">
+        {#each transitions as transition}
+          <button
+            type="button"
+            class="transition-btn"
+            class:is-cut={transition.transitionName.toLowerCase() === 'cut'}
+            on:click={async () => {
+              await sendCommand('SetCurrentSceneTransition', { transitionName: transition.transitionName })
+              await sendCommand('TriggerStudioModeTransition')
+            }}
+          >
+            {transition.transitionName}
+          </button>
+        {/each}
+      </div>
     </div>
-    <div class="column">
-      <div class="program-pane">
-        <div class="pane-label pane-label-program">Program (Live)</div>
-        <img bind:this={program} class="has-background-dark pane-image pane-image-program" alt="Program" />
+
+    <div class="monitor-card monitor-program">
+      <div class="monitor-header monitor-header-program">
+        <span class="monitor-status">
+          <span class="tally-dot tally-dot-live"></span>
+          <span class="monitor-title">Program (Live)</span>
+        </span>
+        {#if programScene}
+          <span class="monitor-scene-name" title={programScene}>{programScene}</span>
+        {/if}
+      </div>
+      <div class="monitor-viewport">
+        <img bind:this={program} class="pane-image" alt="Program" />
       </div>
     </div>
   {:else}
-    <div class="column">
-      <img bind:this={program} class="has-background-dark" alt="Program" />
+    <div class="monitor-card monitor-program monitor-single">
+      <div class="monitor-header monitor-header-program">
+        <span class="monitor-status">
+          <span class="tally-dot tally-dot-live"></span>
+          <span class="monitor-title">Program (Live)</span>
+        </span>
+        {#if programScene}
+          <span class="monitor-scene-name" title={programScene}>{programScene}</span>
+        {/if}
+      </div>
+      <div class="monitor-viewport">
+        <img bind:this={program} class="pane-image" alt="Program" />
+      </div>
     </div>
   {/if}
 </div>
 
 <style>
-  .pane-label {
-    border-radius: 4px 4px 0 0;
-    font-size: 0.8rem;
+  .monitors-grid {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.75rem;
+  }
+
+  .monitors-grid.is-studio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .monitor-card {
+    background: #0d111a;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  .monitor-single {
+    width: 100%;
+    max-width: 820px;
+  }
+
+  .monitor-preview {
+    border-color: rgba(16, 185, 129, 0.55);
+  }
+
+  .monitor-program {
+    border-color: rgba(239, 68, 68, 0.65);
+  }
+
+  .monitor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .monitor-header-preview {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.08) 100%);
+  }
+
+  .monitor-header-program {
+    background: linear-gradient(90deg, rgba(239, 68, 68, 0.25) 0%, rgba(239, 68, 68, 0.08) 100%);
+  }
+
+  .monitor-status {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+
+  .tally-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .tally-dot-preview {
+    background: #10b981;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+  }
+
+  .tally-dot-live {
+    background: #ef4444;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+    animation: pulse-live 1.6s ease-in-out infinite;
+  }
+
+  .monitor-title {
+    color: #f8fafc;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    padding: 0.35rem 0;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
-  .pane-label-preview {
-    background: hsl(140, 70%, 33%);
-    color: white;
+
+  .monitor-scene-name {
+    color: #cbd5e1;
+    font-size: 0.75rem;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  .pane-label-program {
-    background: hsl(0, 75%, 45%);
-    color: white;
+
+  .monitor-viewport {
+    aspect-ratio: 16 / 9;
+    background: #06080d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
+
   .pane-image {
     display: block;
     width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
-  .pane-image-preview {
-    border: 3px solid hsl(140, 70%, 33%);
-    border-radius: 0 0 4px 4px;
-    border-top: none;
+
+  .transition-rack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    background: #131823;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 0.75rem 0.65rem;
   }
-  .pane-image-program {
-    border: 3px solid hsl(0, 75%, 45%);
-    border-radius: 0 0 4px 4px;
-    border-top: none;
+
+  .transition-rack-label {
+    color: #94a3b8;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .transition-rack-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    width: 6.75rem;
+  }
+
+  .transition-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    padding: 0.55rem 0.65rem;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: linear-gradient(180deg, #1f293d 0%, #171f2e 100%);
+    color: #e2e8f0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 140ms ease, border-color 140ms ease, transform 80ms ease;
+  }
+
+  .transition-btn:hover {
+    background: linear-gradient(180deg, #27344d 0%, #1d273b 100%);
+    border-color: rgba(59, 130, 246, 0.6);
+    color: #ffffff;
+  }
+
+  .transition-btn:active {
+    transform: translateY(1px);
+  }
+
+  .transition-btn.is-cut {
+    background: linear-gradient(180deg, rgba(59, 130, 246, 0.28) 0%, rgba(59, 130, 246, 0.14) 100%);
+    border-color: rgba(59, 130, 246, 0.65);
+    color: #dbeafe;
+  }
+
+  .transition-btn.is-cut:hover {
+    background: linear-gradient(180deg, rgba(59, 130, 246, 0.4) 0%, rgba(59, 130, 246, 0.22) 100%);
+  }
+
+  @media screen and (max-width: 900px) {
+    .monitors-grid.is-studio {
+      grid-template-columns: 1fr;
+    }
+    .transition-rack-buttons {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+    .transition-btn {
+      width: auto;
+      min-width: 5.5rem;
+    }
   }
 </style>

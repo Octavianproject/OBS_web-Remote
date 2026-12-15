@@ -331,7 +331,12 @@
 <section class="audio-mixer">
   <div class="audio-mixer-heading">
     <div class="audio-mixer-heading-top">
-      <h2 class="title is-5">Audio Mixer</h2>
+      <div class="audio-mixer-title-wrap">
+        <h2 class="audio-mixer-title">Audio Mixer</h2>
+        <p class="audio-mixer-subtitle">
+          Live program output sources &amp; global audio devices
+        </p>
+      </div>
       <button
         type="button"
         class="button is-small audio-mixer-panic"
@@ -347,10 +352,6 @@
         <span>{allMuted ? 'Unmute All' : 'Panic: Mute All'}</span>
       </button>
     </div>
-    <p class="subtitle is-6">
-      Volume and mute for every audio source that's currently live on the program output
-      (including sources inside groups and nested scenes), plus your global audio devices (Desktop Audio, Mic/Aux).
-    </p>
   </div>
 
   {#if !ready && channels.length === 0}
@@ -406,10 +407,16 @@
 
 <style>
   .audio-mixer {
-    margin-bottom: 2rem;
+    background: #131823;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    margin-bottom: 1.5rem;
   }
   .audio-mixer-heading {
-    margin-bottom: 1rem;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
   .audio-mixer-heading-top {
     align-items: center;
@@ -417,8 +424,26 @@
     gap: 0.75rem;
     justify-content: space-between;
   }
+  .audio-mixer-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .audio-mixer-title {
+    color: #f1f5f9;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .audio-mixer-subtitle {
+    color: #94a3b8;
+    font-size: 0.78rem;
+    margin: 0;
+  }
   .audio-mixer-panic {
     flex-shrink: 0;
+    font-weight: 600;
   }
   /* Channel strip + the pinned master meter side by side - the meter stays
      put (flex-shrink: 0) while only the channel strip itself scrolls, so

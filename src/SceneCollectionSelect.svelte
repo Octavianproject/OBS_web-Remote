@@ -27,7 +27,7 @@
   }
 </script>
 
-<div class="select" style="margin: 0 .5rem .5rem 0;">
+<div class="select">
   <select bind:value={currentCollection} title="Change Collection" on:change={setCurrentCollection}>
   {#each collections as collection}
     <option value={collection}>{collection}</option>

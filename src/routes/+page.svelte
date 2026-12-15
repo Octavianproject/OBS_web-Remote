@@ -582,11 +582,12 @@
   <title>OBS-web remote control</title>
 </svelte:head>
 
-<nav class="navbar is-primary is-fixed-top" aria-label="main navigation">
+<nav class="navbar obs-navbar is-fixed-top" aria-label="main navigation">
   <div class="navbar-brand">
-    <a class="navbar-item is-size-4 has-text-weight-bold" href="/">
-      <img src="favicon.png" alt="OBS-web" class="rotate" /></a
-    >
+    <a class="navbar-item obs-brand-link" href="/">
+      <img src="favicon.png" alt="OBS-web" class="rotate" />
+      <span>OBS-web</span>
+    </a>
 
     <!-- svelte-ignore a11y-missing-attribute -->
     <button
@@ -604,19 +605,22 @@
   <div id="navmenu" class="navbar-menu">
     <div class="navbar-end">
       <div class="navbar-item">
-        <div class="buttons">
+        <div class="obs-toolbar">
           <!-- svelte-ignore a11y-missing-attribute -->
           {#if connected}
-            <button class="button is-info is-light" disabled>
+            <button class="button obs-stat-pill" disabled>
               {#if heartbeat && heartbeat.stats}
-                {Math.round(heartbeat.stats.activeFps)} fps, {Math.round(
+                {Math.round(heartbeat.stats.activeFps)} fps · {Math.round(
                   heartbeat.stats.cpuUsage
-                )}% CPU, {heartbeat.stats.renderSkippedFrames} skipped frames
+                )}% CPU · {heartbeat.stats.renderSkippedFrames} skipped
               {:else}Connected{/if}
             </button>
+
+            <span class="obs-toolbar-divider" aria-hidden="true"></span>
+
             {#if heartbeat && heartbeat.streaming && heartbeat.streaming.outputActive}
               <button
-                class="button is-danger"
+                class="button is-danger obs-timer-btn"
                 on:click={() => requestConfirm({
                   title: 'Stop Stream?',
                   message: 'Do you really want to stop the stream?',
@@ -630,16 +634,16 @@
                 <span>{formatTime(heartbeat.streaming.outputDuration)}</span>
               </button>
               <button
-                class="button {streamHealthClass} is-light"
+                class="button {streamHealthClass} obs-timer-btn"
                 disabled
                 title="Stream connection quality"
               >
                 <span class="icon"><Icon path={mdiWifi} /></span>
-                <span>{Math.round(streamKbps)} kbps · {streamDroppedPercent.toFixed(1)}% dropped</span>
+                <span>{Math.round(streamKbps)} kbps · {streamDroppedPercent.toFixed(1)}%</span>
               </button>
             {:else}
               <button
-                class="button is-danger is-light"
+                class="button"
                 on:click={() => requestConfirm({
                   title: 'Start Stream?',
                   message: 'Do you really want to start the stream?',
@@ -655,7 +659,7 @@
             {#if heartbeat && heartbeat.recording && heartbeat.recording.outputActive}
               {#if heartbeat.recording.outputPaused}
                 <button
-                  class="button is-danger"
+                  class="button is-warning"
                   on:click={resumeRecording}
                   title="Resume Recording"
                 >
@@ -671,7 +675,7 @@
                 </button>
               {/if}
               <button
-                class="button is-danger"
+                class="button is-danger obs-timer-btn"
                 on:click={() => requestConfirm({
                   title: 'Stop Recording?',
                   message: 'Do you really want to stop the recording?',
@@ -686,7 +690,7 @@
               </button>
             {:else}
               <button
-                class="button is-danger is-light"
+                class="button"
                 on:click={() => requestConfirm({
                   title: 'Start Recording?',
                   message: 'Do you really want to start the recording?',
@@ -709,23 +713,20 @@
               </button>
             {:else}
               <button
-                class="button is-danger is-light"
+                class="button"
                 on:click={startVirtualCam}
                 title="Start Virtual Webcam"
               >
                 <span class="icon"><Icon path={mdiCamera} /></span>
               </button>
             {/if}
+
+            <span class="obs-toolbar-divider" aria-hidden="true"></span>
+
             {#if scenes.length > 1 || isStudioMode}
-              <!-- With only one (or zero) scenes, Studio Mode has nothing
-                   meaningful to preview differently from Program - hidden
-                   in that case rather than disabled, but still shown
-                   whenever isStudioMode is already true (e.g. scenes got
-                   deleted down to 1 while it was on) so it's never
-                   impossible to turn back off. -->
               <button
-                class:is-light={!isStudioMode}
-                class="button is-link"
+                class:is-active-tool={isStudioMode}
+                class="button"
                 on:click={toggleStudioMode}
                 title="Toggle Studio Mode"
               >
@@ -733,15 +734,9 @@
               </button>
             {/if}
             {#if isStudioMode}
-              <!-- Ordered left-to-right to match the panels they open: this
-                   button sits to the left of the Program/Live one below, and
-                   opens the panel on the left side of the screen
-                   (side="left") - the two buttons previously appeared in the
-                   opposite order from the panels they controlled, which
-                   read as "crossed" (left button opening the right panel). -->
               <button
-                class:is-light={!isPreviewItemsPanelOpen}
-                class="button is-success"
+                class:is-preview-active={isPreviewItemsPanelOpen}
+                class="button"
                 on:click={() => (isPreviewItemsPanelOpen = !isPreviewItemsPanelOpen)}
                 title="Show/Hide Preview Scene Items"
               >
@@ -749,24 +744,24 @@
               </button>
             {/if}
             <button
-              class:is-light={!isProgramItemsPanelOpen}
-              class="button is-danger"
+              class:is-program-active={isProgramItemsPanelOpen}
+              class="button"
               on:click={() => (isProgramItemsPanelOpen = !isProgramItemsPanelOpen)}
               title="Show/Hide Program (Live) Scene Items"
             >
               <span class="icon"><Icon path={mdiLayersOutline} /></span>
             </button>
             <button
-              class:is-light={!isSceneOnTop}
-              class="button is-link"
+              class:is-active-tool={isSceneOnTop}
+              class="button"
               on:click={switchSceneView}
               title="Show Scene on Top"
             >
               <span class="icon"><Icon path={mdiArrowSplitHorizontal} /></span>
             </button>
             <button
-              class:is-light={!editable}
-              class="button is-link"
+              class:is-active-tool={editable}
+              class="button"
               title="Edit Scenes"
               on:click={() => (editable = !editable)}
             >
@@ -775,8 +770,8 @@
               </span>
             </button>
             <button
-              class:is-light={!isIconMode}
-              class="button is-link"
+              class:is-active-tool={isIconMode}
+              class="button"
               title="Show Scenes as Icons"
               on:click={() => (isIconMode = !isIconMode)}
             >
@@ -789,9 +784,9 @@
               </span>
             </button>
             <button
-              class:is-light={!isReplaying}
+              class:is-active-tool={isReplaying}
               class:is-danger={replayError}
-              class="button is-link"
+              class="button"
               title="Toggle Replay Buffer"
               on:click={toggleReplay}
             >
@@ -803,8 +798,8 @@
               {#if replayError}<span>{replayError}</span>{/if}
             </button>
             <button
-              class:is-light={!isSaveReplay}
-              class="button is-link"
+              class:is-active-tool={isSaveReplay}
+              class="button"
               title="Save Replay Buffer"
               on:click={() => {
                 if (!isSaveReplayDisabled) {
@@ -820,24 +815,27 @@
               </span>
               {#if replayError}<span>{replayError}</span>{/if}
             </button>
+
+            <span class="obs-toolbar-divider" aria-hidden="true"></span>
+
             <ProfileSelect />
             <SceneCollectionSelect />
             <button
-              class="button is-danger is-light"
+              class="button"
               on:click={disconnect}
               title="Disconnect"
             >
               <span class="icon"><Icon path={mdiConnection} /></span>
             </button>
           {:else}
-            <button class="button is-danger" disabled
+            <button class="button is-danger is-outlined" disabled
               >{errorMessage || 'Disconnected'}</button
             >
           {/if}
           <!-- svelte-ignore a11y-missing-attribute -->
           <button
-            class:is-light={!isFullScreen}
-            class="button is-link"
+            class:is-active-tool={isFullScreen}
+            class="button"
             on:click={toggleFullScreen}
             title="Toggle Fullscreen"
           >
@@ -851,12 +849,15 @@
   </div>
 </nav>
 
-<section class="section">
-  <div class="container">
+<section class="obs-workspace">
+  <div class="obs-container">
     {#if connected}
       {#if isSceneOnTop}
         <ProgramPreview {imageFormat} />
       {/if}
+      <div class="obs-section-header">
+        <span class="obs-section-title">Scenes</span>
+      </div>
       <SceneSwitcher
         bind:scenes
         buttonStyle={isIconMode ? 'icon' : 'text'}
@@ -890,117 +891,117 @@
         />
       {/if}
     {:else}
-      <h1 class="subtitle">
-        Welcome to
-        <strong>OBS-web</strong>
-        - the easiest way to control
-        <a href="https://obsproject.com/" target="_blank" rel="noreferrer"
-          >OBS</a
-        >
-        remotely!
-      </h1>
+      <div class="connect-wrapper">
+        <div class="connect-card">
+          <h1 class="connect-card-title">Connect to OBS Studio</h1>
+          <p class="connect-card-subtitle">
+            Control <a href="https://obsproject.com/" target="_blank" rel="noreferrer">OBS</a> remotely over WebSocket. Enter your host and port below to begin.
+          </p>
 
-      <p>To get started, enter your OBS host:port below and click "connect".</p>
+          <form on:submit|preventDefault={connect}>
+            <div class="field">
+              <label class="label is-small has-text-grey-light" for="host">Host &amp; Port</label>
+              <div class="connect-address-control">
+                <input
+                  id="host"
+                  bind:value={address}
+                  class="input"
+                  class:has-qr-scanner={isQrScannerSupported}
+                  type="text"
+                  autocomplete="off"
+                  placeholder={DEFAULT_OBS_ADDRESS}
+                />
+                {#if isQrScannerSupported}
+                  <button
+                    class="button qr-scan-button"
+                    type="button"
+                    title="Scan OBS QR code"
+                    aria-label="Scan OBS QR code"
+                    on:click={startQrScanner}
+                  >
+                    <span class="icon"><Icon path={mdiQrcodeScan} /></span>
+                  </button>
+                {/if}
+              </div>
+            </div>
 
-      <form on:submit|preventDefault={connect}>
-        <div class="field is-grouped connect-field">
-          <p class="control is-expanded">
-            <span class="connect-address-control">
+            <div class="field">
+              <label class="label is-small has-text-grey-light" for="password">Password</label>
               <input
-                id="host"
-                bind:value={address}
+                id="password"
+                bind:value={password}
                 class="input"
-                class:has-qr-scanner={isQrScannerSupported}
-                type="text"
-                autocomplete="off"
-                placeholder={DEFAULT_OBS_ADDRESS}
+                type="password"
+                autocomplete="current-password"
+                placeholder="Leave empty if authentication is disabled"
               />
-              {#if isQrScannerSupported}
-                <button
-                  class="button is-white qr-scan-button"
-                  type="button"
-                  title="Scan OBS QR code"
-                  aria-label="Scan OBS QR code"
-                  on:click={startQrScanner}
-                >
-                  <span class="icon"><Icon path={mdiQrcodeScan} /></span>
-                </button>
-              {/if}
-            </span>
-            <input
-              id="password"
-              bind:value={password}
-              class="input"
-              type="password"
-              autocomplete="current-password"
-              placeholder="password (leave empty if you have disabled authentication)"
-            />
-          </p>
-          <p class="control">
-            <button class="button is-success">Connect</button>
-          </p>
-        </div>
-      </form>
+            </div>
 
-      {#if isQrScannerOpen}
-        <div class="modal is-active">
-          <div class="modal-background"></div>
-          <div class="modal-card">
-            <header class="modal-card-head">
-              <p class="modal-card-title">Scan OBS QR</p>
-              <button
-                class="delete"
-                type="button"
-                aria-label="close"
-                on:click={stopQrScanner}
-              ></button>
-            </header>
-            <section class="modal-card-body">
-              <video
-                bind:this={qrScannerVideo}
-                class="qr-scanner-video"
-                autoplay
-                muted
-                playsinline
-              ></video>
-              {#if qrScannerError}
-                <p class="help is-danger">{qrScannerError}</p>
-              {:else if !qrScannerStream}
-                <p class="help">Starting camera...</p>
-              {:else}
-                <p class="help">Looking for OBS QR code...</p>
-              {/if}
-              <p class="help">
-                Find it in OBS under WebSocket Server Settings -> Show Connect
-                Info.
-              </p>
-            </section>
-            <footer class="modal-card-foot">
-              <button
-                class="button"
-                type="button"
-                on:click={stopQrScanner}
-              >
-                Cancel
-              </button>
-            </footer>
-          </div>
+            <div class="field mt-4">
+              <button class="button is-info is-fullwidth has-text-weight-semibold">Connect</button>
+            </div>
+          </form>
+
+          {#if isQrScannerOpen}
+            <div class="modal is-active">
+              <div class="modal-background"></div>
+              <div class="modal-card">
+                <header class="modal-card-head">
+                  <p class="modal-card-title">Scan OBS QR</p>
+                  <button
+                    class="delete"
+                    type="button"
+                    aria-label="close"
+                    on:click={stopQrScanner}
+                  ></button>
+                </header>
+                <section class="modal-card-body">
+                  <video
+                    bind:this={qrScannerVideo}
+                    class="qr-scanner-video"
+                    autoplay
+                    muted
+                    playsinline
+                  ></video>
+                  {#if qrScannerError}
+                    <p class="help is-danger">{qrScannerError}</p>
+                  {:else if !qrScannerStream}
+                    <p class="help">Starting camera...</p>
+                  {:else}
+                    <p class="help">Looking for OBS QR code...</p>
+                  {/if}
+                  <p class="help">
+                    Find it in OBS under WebSocket Server Settings -> Show Connect
+                    Info.
+                  </p>
+                </section>
+                <footer class="modal-card-foot">
+                  <button
+                    class="button"
+                    type="button"
+                    on:click={stopQrScanner}
+                  >
+                    Cancel
+                  </button>
+                </footer>
+              </div>
+            </div>
+          {/if}
+          <p class="help mt-4 has-text-grey">
+            Requires <a
+              href="https://github.com/obsproject/obs-studio/releases">OBS v28+</a
+            >
+            or the
+            <a
+              href="https://github.com/obsproject/obs-websocket/releases/tag/{OBS_WEBSOCKET_LATEST_VERSION}"
+              target="_blank"
+              rel="noreferrer"
+              >obs-websocket {OBS_WEBSOCKET_LATEST_VERSION} plugin</a
+            >
+            for v27 (<a href="/v4/">v4 archive</a>).
+          </p>
         </div>
-      {/if}
-      <p class="help">
-        Make sure that you use <a
-          href="https://github.com/obsproject/obs-studio/releases">OBS v28+</a
-        >
-        or install the
-        <a
-          href="https://github.com/obsproject/obs-websocket/releases/tag/{OBS_WEBSOCKET_LATEST_VERSION}"
-          target="_blank"
-          rel="noreferrer"
-          >obs-websocket {OBS_WEBSOCKET_LATEST_VERSION} plugin</a
-        >
-        for v27. If you use an older version of OBS, see the
-        <a href="/v4/">archived OBS-web v4</a> page.
-      </p>
+      </div>
     {/if}
   </div>
 </section>
@@ -1044,7 +1045,7 @@
   </div>
 {/if}
 
-<footer class="footer">
+<footer class="footer obs-footer">
   <div class="content has-text-centered">
     <p>
       <strong>OBS-web</strong>

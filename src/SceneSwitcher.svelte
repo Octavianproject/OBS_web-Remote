@@ -154,24 +154,27 @@
 
 <style>
   ol {
-    list-style: None;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: .5rem;
-    margin-bottom: 2rem;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 0.6rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
   }
   ol.column {
+    display: flex;
     flex-direction: column;
     gap: 1rem;
   }
   li {
-    display: inline-block;
-    min-width: 10rem;
-    flex-grow: 1;
+    display: block;
+    min-width: 0;
   }
   ol.with-icon {
+    display: flex;
+    flex-wrap: wrap;
     justify-content: center;
+    gap: 0.5rem;
   }
   ol.with-icon li {
     min-width: 0;
