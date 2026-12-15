@@ -23,7 +23,7 @@
     "neostandard": "^0.14.2",
     "obs-websocket-js": "^5.0.8",
     "sass": "^1.109.0",
-    "svelte": "^5.57.1",
+    "svelte": "^5.60.2",
     "svelte-eslint-parser": "^1.13.0",
     "terser": "^5.51.4",
     "typescript": "^6.0.3",
